@@ -1,0 +1,1 @@
+export function circuit(v,r1,r2,mode){const total=mode==='parallel'?(r1*r2)/(r1+r2):r1+r2;const current=v/total;return{total,current,power:v*current}}export function ledResistor(v,fv,ma){return Math.max(0,(v-fv)/(ma/1000))}
