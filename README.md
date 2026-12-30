@@ -6,12 +6,6 @@ Practice real circuit maths with an interactive diagram, LED resistor calculator
 
 **Full Executive Portfolio: [productbyronee.me](https://productbyronee.me)**
 
-## Preview
-
-![Desktop preview](docs/preview-desktop.png)
-
-![Phone preview](docs/preview-phone.png)
-
 ## Overview
 
 Free interactive circuit practice with series/parallel maths, LED resistor sizing, live diagram and quiz. It is an original free local-first web app inspired by a general feature category, not a clone and not affiliated with any site mentioned in the source catalogue. No payment, no server account and no password. Optional profile is stored only in the browser.
