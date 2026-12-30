@@ -1,0 +1,11 @@
+{
+  "name": "circuitlab-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Free interactive circuit practice with series/parallel maths, LED resistor sizing, live diagram and quiz.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
