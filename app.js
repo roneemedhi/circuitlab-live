@@ -34,6 +34,16 @@ function setBench(currentMa, mode) {
   bench.dataset.state = 'valid';
 }
 function benchInvalid() { if (bench) bench.dataset.state = 'invalid'; }
+/* Topology is drawn, not just calculated: series is one loop, parallel is
+   two branches (R1 upper, R2 lower) between common rails, in both the 3D
+   bench and the 2D diagram, with a caption naming the layout shown. */
+function applyTopology(mode) {
+  if (bench) bench.dataset.mode = mode;
+  $('diagram').dataset.mode = mode;
+  $('topologyNote').textContent = mode === 'parallel'
+    ? 'Parallel layout: R1 and R2 sit on separate branches between the same two rails. Bulb glow and electron flow follow the calculated current.'
+    : 'Series layout: R1 and R2 share one loop. Bulb glow and electron flow follow the calculated current.';
+}
 syncTheme();
 
 /* Circuit maths (unchanged formulas; invalid inputs are rejected by calc). */
@@ -54,6 +64,7 @@ const fields = [
   ['ledi', 'LED current', v => v > 0, 'greater than 0 mA'],
 ];
 function calc() {
+  applyTopology($('mode').value);
   const values = {};
   let problem = '';
   for (const [id, name, ok, rule] of fields) {
