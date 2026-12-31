@@ -5,6 +5,7 @@
    source of truth; this view mirrors their live values and topology.
    Every action is also a real DOM button, so nothing needs the canvas. */
 
+import { simulate, formatValue, MAX_INPUT } from './logic.js';
 const $ = id => document.getElementById(id);
 const section = $('walkthrough');
 if (section) initWalkthrough();
@@ -74,24 +75,18 @@ function initWalkthrough() {
       const raw = $(id).value.trim();
       return raw === '' ? NaN : Number(raw);
     };
-    const voltage = num('voltage'), r1 = num('r1'), r2 = num('r2');
+    const clamp = n => Math.min(MAX_INPUT, Math.max(-MAX_INPUT, n));
+    const voltage = clamp(num('voltage'));
+    const r1 = clamp(num('r1')), r2 = clamp(num('r2'));
     const mode = $('mode').value === 'parallel' ? 'parallel' : 'series';
-    const valid = Number.isFinite(voltage) && voltage >= 1 && voltage <= 48 &&
-      Number.isFinite(r1) && r1 > 0 && Number.isFinite(r2) && r2 > 0;
+    const valid = [voltage, r1, r2].every(Number.isFinite) && r1 >= 0 && r2 >= 0;
     if (!valid) return { valid: false, mode };
-    const total = mode === 'parallel' ? (r1 * r2) / (r1 + r2) : r1 + r2;
-    const current = voltage / total;
-    const branch = mode === 'parallel'
-      ? { r1: { v: voltage, i: voltage / r1 }, r2: { v: voltage, i: voltage / r2 } }
-      : { r1: { v: current * r1, i: current }, r2: { v: current * r2, i: current } };
-    return {
-      valid: true, mode, voltage, r1, r2, total, current,
-      power: voltage * current, branch,
-    };
+    const sim = simulate(voltage, r1, r2, mode);
+    return { valid: true, ...sim };
   }
 
-  const fmt = (n, unit, digits = 1) => n.toFixed(digits) + ' ' + unit;
-  const ma = amps => fmt(amps * 1000, 'mA');
+  const fmt = (n, unit) => formatValue(n, unit);
+  const ma = amps => formatValue(amps, 'A');
 
   function panelFor(id) {
     const s = state;
@@ -99,7 +94,7 @@ function initWalkthrough() {
       return {
         body: 'Those control values cannot be calculated yet. Fix the highlighted field above and this station will update with the live circuit.',
         metrics: [['Status', 'Waiting for valid values'], ['Layout', s.mode]],
-        hint: 'Try this: set voltage between 1 and 48 V and both resistances above 0 Ω.',
+        hint: 'Try this: voltage from −1,000,000 to 1,000,000 V, resistance 0 to 1,000,000 Ω. Negative resistance is not physical for a passive part.',
       };
     }
     const parallel = s.mode === 'parallel';
@@ -108,14 +103,14 @@ function initWalkthrough() {
         body: parallel
           ? 'The battery holds the same voltage across both parallel branches, so each resistor gets the full supply.'
           : 'The battery pushes one shared current around the single series loop. R1 and R2 split its voltage between them.',
-        metrics: [['Supply', fmt(s.voltage, 'V')], ['Total current', ma(s.current)], ['Total power', fmt(s.power, 'W', 2)]],
+        metrics: [['Supply', fmt(s.voltage, 'V')], ['Total current', ma(s.current)], ['Total power', fmt(s.power, 'W')]],
         hint: 'Try this: raise the voltage and watch the bulb glow and electron flow speed up.',
       };
       case 'r1': return {
         body: parallel
           ? 'R1 sits on the upper branch between the two rails, so the full battery voltage appears across it.'
           : 'R1 is in the single loop, so the loop current flows through it and it takes a share of the voltage.',
-        metrics: [['Resistance', fmt(s.r1, 'Ω', 0)], ['Voltage across R1', fmt(s.branch.r1.v, 'V', 2)], ['Current through R1', ma(s.branch.r1.i)]],
+        metrics: [['Resistance', fmt(s.r1, 'Ω')], ['Voltage across R1', fmt(s.branch.r1.v, 'V')], ['Current through R1', ma(s.branch.r1.i)]],
         hint: parallel
           ? 'Try this: change R2 and notice R1 keeps the full voltage either way.'
           : 'Try this: make R1 much larger than R2 and see it take most of the voltage.',
@@ -124,14 +119,14 @@ function initWalkthrough() {
         body: parallel
           ? 'R2 sits on the lower branch. It shares the rails with R1 but carries its own branch current.'
           : 'R2 shares the loop current with R1. Together their resistances add up to the total.',
-        metrics: [['Resistance', fmt(s.r2, 'Ω', 0)], ['Voltage across R2', fmt(s.branch.r2.v, 'V', 2)], ['Current through R2', ma(s.branch.r2.i)]],
+        metrics: [['Resistance', fmt(s.r2, 'Ω')], ['Voltage across R2', fmt(s.branch.r2.v, 'V')], ['Current through R2', ma(s.branch.r2.i)]],
         hint: parallel
           ? 'Try this: lower R2 and watch total current rise while R1 is unchanged.'
           : 'Try this: swap the R1 and R2 values. The total stays the same.',
       };
       case 'bulb': return {
         body: 'The bulb is the visual load indicator. Its glow follows the calculated total current, and it adds no extra resistance to the maths above.',
-        metrics: [['Total current', ma(s.current)], ['Total power', fmt(s.power, 'W', 2)], ['Layout', s.mode]],
+        metrics: [['Total current', ma(s.current)], ['Total power', fmt(s.power, 'W')], ['Layout', s.mode]],
         hint: 'Try this: switch between series and parallel and compare the glow at the same values.',
       };
       case 'switch': return {
@@ -161,8 +156,12 @@ function initWalkthrough() {
     panelKicker.textContent = 'Station ' + (active + 1) + ' of ' + STATIONS.length +
       ' · ' + (state.mode === 'parallel' ? 'Parallel' : 'Series') + ' layout';
     panelTitle.textContent = station.name;
-    panelBody.textContent = info.body;
-    panelMetrics.replaceChildren(...info.metrics.map(([k, v]) => {
+    panelBody.textContent = state.valid
+      ? info.body + ' Right now: ' + state.title + '. ' + state.explanation
+      : info.body;
+    const metrics = state.valid
+      ? [['Circuit state', state.title], ...info.metrics] : info.metrics;
+    panelMetrics.replaceChildren(...metrics.map(([k, v]) => {
       const row = document.createElement('div');
       const dt = document.createElement('dt'); dt.textContent = k;
       const dd = document.createElement('dd'); dd.textContent = v;
@@ -189,6 +188,7 @@ function initWalkthrough() {
     });
     section.dataset.station = station.id;
     section.dataset.mode = state.mode;
+    section.dataset.state = state.valid ? state.state : 'invalid';
     viewport.setAttribute('aria-label',
       'Interactive 3D circuit explorer. Current station: ' + station.name +
       ', ' + state.mode + ' layout. Drag to orbit, scroll or pinch to zoom, ' +
@@ -371,8 +371,9 @@ function initWalkthrough() {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    const glow = state.valid
-      ? Math.min(1, Math.max(0.08, Math.log10(state.current * 1000 + 1) / 2.2)) : 0.05;
+    const glow = state.valid ? state.glow : 0.05;
+    const hot = state.valid && state.state === 'overheating';
+    const dead = !state.valid || !state.flowing;
 
     /* bench plane + grid */
     const corners = [[-3.5, -2], [3.5, -2], [3.5, 2], [-3.5, 2]]
@@ -399,18 +400,18 @@ function initWalkthrough() {
       ctx.strokeStyle = '#92400e';
       ctx.lineWidth = Math.max(5, 7 * cam.zoom);
       ctx.stroke();
-      ctx.strokeStyle = '#f59e0b';
+      ctx.strokeStyle = dead ? '#64748b' : hot ? '#ef4444' : '#f59e0b';
       ctx.lineWidth = Math.max(3, 4 * cam.zoom);
       ctx.shadowColor = 'rgba(34,211,238,.85)';
-      ctx.shadowBlur = state.valid ? glow * 14 : 0;
+      ctx.shadowBlur = dead ? 0 : glow * 14;
       ctx.stroke();
       ctx.shadowBlur = 0;
     }
-    if (state.valid) {
-      ctx.fillStyle = '#fef9c3';
+    if (state.valid && state.flowing) {
+      ctx.fillStyle = hot ? '#fecaca' : '#fef9c3';
       for (const path of paths) {
         for (let i = 0; i < 3; i++) {
-          const [x, y] = pointOnPath(path, (flowT + i / 3) % 1);
+          const [x, y] = pointOnPath(path, ((state.direction < 0 ? 1 - flowT : flowT) + i / 3) % 1);
           const [px, py] = project(x, y, 0.14, w, h);
           ctx.beginPath();
           ctx.arc(px, py, Math.max(2.5, 3.5 * cam.zoom), 0, Math.PI * 2);
@@ -523,15 +524,15 @@ function initWalkthrough() {
 
   function drawPart(id, x, y, w, h, glow) {
     if (id === 'battery') {
-      box(x, y, w, h, 0.85, 0.7, 0.72, '#0e7490', '#083344', state.valid ? fmt(state.voltage, 'V', 0) : 'V');
+      box(x, y, w, h, 0.85, 0.7, 0.72, '#0e7490', '#083344', state.valid ? fmt(state.voltage, 'V') : 'V');
     } else if (id === 'r1') {
-      box(x, y, w, h, 1.05, 0.5, 0.34, '#c2410c', '#7c2d12', 'R1');
+      box(x, y, w, h, 1.05, 0.5, 0.34, state.valid && state.state === 'overheating' ? '#dc2626' : '#c2410c', '#7c2d12', 'R1');
     } else if (id === 'r2') {
-      box(x, y, w, h, 1.05, 0.5, 0.34, '#15803d', '#14532d', 'R2');
+      box(x, y, w, h, 1.05, 0.5, 0.34, state.valid && state.state === 'overheating' ? '#dc2626' : '#15803d', '#14532d', 'R2');
     } else if (id === 'switch') {
       box(x, y, w, h, 0.9, 0.5, 0.2, '#334155', '#1e293b', '');
       const a = project(x - 0.32, y, 0.28, w, h);
-      const lift = state.mode === 'parallel' ? 0.12 : 0.42;
+      const lift = state.valid && !state.flowing ? 0.55 : state.mode === 'parallel' ? 0.12 : 0.42;
       const b = project(x + 0.34, y, 0.28 + lift, w, h);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
       ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.stroke();
@@ -544,19 +545,48 @@ function initWalkthrough() {
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 7; ctx.stroke();
       const r = Math.max(18, scale * 0.36);
       const grad = ctx.createRadialGradient(bx - r * 0.35, by - r * 0.35, r * 0.1, bx, by, r);
-      grad.addColorStop(0, '#fffef2');
-      grad.addColorStop(0.55, state.valid ? '#fde68a' : '#cbd5e1');
-      grad.addColorStop(1, state.valid ? '#f59e0b' : '#64748b');
+      const bulbState = state.valid ? state.state : 'invalid';
+      const deadBulb = ['off', 'open', 'burst', 'short', 'invalid'].includes(bulbState);
+      grad.addColorStop(0, deadBulb ? '#e2e8f0' : '#fffef2');
+      grad.addColorStop(0.55, deadBulb ? '#94a3b8'
+        : bulbState === 'overheating' ? '#fdba74' : '#fde68a');
+      grad.addColorStop(1, deadBulb ? '#475569'
+        : bulbState === 'overheating' ? '#ea580c' : '#f59e0b');
       ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.shadowColor = 'rgba(250,204,21,.9)';
-      ctx.shadowBlur = state.valid ? glow * 46 : 0;
+      ctx.shadowBlur = deadBulb ? 0 : glow * 46;
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke();
       ctx.beginPath();
       ctx.arc(bx, by + r * 0.12, r * 0.34, Math.PI * 0.15, Math.PI * 0.85);
       ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.5; ctx.stroke();
+      if (state.valid && state.smoke) {
+        ctx.fillStyle = 'rgba(100,116,139,.75)';
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.arc(bx - r * 0.3 + i * r * 0.35, by - r * (1.25 + i * 0.38),
+            r * (0.3 + i * 0.12), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (state.valid && state.fuseBlown) {
+        ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bx - r * 0.4, by - r * 0.6);
+        ctx.lineTo(bx + r * 0.1, by); ctx.lineTo(bx - r * 0.25, by + r * 0.6);
+        ctx.moveTo(bx + r * 0.45, by - r * 0.5);
+        ctx.lineTo(bx, by + r * 0.1); ctx.lineTo(bx + r * 0.4, by + r * 0.55);
+        ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        for (const [dx, dy] of [[0, -1.7], [-1.3, -1.1], [1.3, -1.1], [-1.7, 0], [1.7, 0]]) {
+          ctx.beginPath();
+          ctx.moveTo(bx + dx * r * 0.75, by + dy * r * 0.75);
+          ctx.lineTo(bx + dx * r * 1.15, by + dy * r * 1.15);
+          ctx.stroke();
+        }
+      }
     } else if (id === 'rails') {
       const [px, py] = project(x, y, 0.3, w, h);
       ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2);
@@ -582,12 +612,12 @@ function initWalkthrough() {
       if (Math.abs(diff) > 0.005) { cam.focus[i] += diff * 0.14; moving = true; }
       else cam.focus[i] = target.focus[i];
     }
-    if (state.valid && !still) {
-      const speed = 0.05 + Math.min(0.3, Math.log10(state.current * 1000 + 1) * 0.12);
+    if (state.valid && state.flowing && !still) {
+      const speed = 0.05 + Math.min(0.35, Math.log10(Math.abs(state.current) * 1000 + 1) * 0.12);
       flowT = (flowT + speed * dt / 1000) % 1;
     }
     draw();
-    if (!still && visible && !document.hidden && (moving || state.valid)) {
+    if (!still && visible && !document.hidden && (moving || (state.valid && state.flowing))) {
       rafId = requestAnimationFrame(frame);
     }
   }
