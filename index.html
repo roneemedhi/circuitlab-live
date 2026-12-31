@@ -155,6 +155,29 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
   transition:transform .35s ease}
 .switch i::after{content:"";position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;
   background:#facc15;box-shadow:0 0 10px #facc15}
+/* True parallel topology: two branch wires between common left/right rails,
+   R1 on the upper branch and R2 on the lower branch, junction nodes at all
+   four rail joins. Series keeps the single rectangular loop. */
+.wire-branch{left:15%;right:16%;height:7px;display:none}
+.wire-branch-a{top:38%}
+.wire-branch-b{top:68%}
+.wire-branch .flow{animation:flowRight var(--pulse) linear infinite}
+.junction{position:absolute;width:15px;height:15px;border-radius:50%;display:none;
+  transform:translate(-50%,-50%) translateZ(22px);background:#fef9c3;
+  box-shadow:0 0 0 3px #d97706,0 0 calc(4px + var(--glow)*12px) #facc15}
+.junction-a{left:15%;top:38%}.junction-b{left:84%;top:38%}
+.junction-c{left:15%;top:68%}.junction-d{left:84%;top:68%}
+.bench[data-mode="parallel"] .wire-top,
+.bench[data-mode="parallel"] .wire-bottom{display:none}
+.bench[data-mode="parallel"] .wire-branch,
+.bench[data-mode="parallel"] .junction{display:block}
+.bench[data-mode="parallel"] .chip-r1{left:40.5%;top:30.5%}
+.bench[data-mode="parallel"] .chip-r2{left:40.5%;top:60.5%;bottom:auto}
+.bench[data-mode="parallel"] .bulb{top:43%}
+.bench[data-mode="parallel"] .switch{left:20%;bottom:4%}
+#diagram .topology-parallel{display:none}
+#diagram[data-mode="parallel"] .topology-parallel{display:block}
+#diagram[data-mode="parallel"] .topology-series{display:none}
 .bench[data-mode="parallel"] .switch i{transform:rotate(-7deg)}
 .bench[data-state="invalid"] .bulb{filter:grayscale(.75) brightness(.75);animation:none}
 .bench[data-state="invalid"] .wire{box-shadow:0 5px 7px #0008}
@@ -222,6 +245,10 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
           <div class="wire wire-bottom"><i class="flow"></i><i class="flow"></i><i class="flow"></i></div>
           <div class="wire wire-left"></div>
           <div class="wire wire-right"></div>
+          <div class="wire wire-branch wire-branch-a"><i class="flow"></i><i class="flow"></i><i class="flow"></i></div>
+          <div class="wire wire-branch wire-branch-b"><i class="flow"></i><i class="flow"></i><i class="flow"></i></div>
+          <div class="junction junction-a"></div><div class="junction junction-b"></div>
+          <div class="junction junction-c"></div><div class="junction junction-d"></div>
           <div class="part battery"><span><b>V</b><small>BATTERY</small></span></div>
           <div class="part chip chip-r1">R1</div>
           <div class="part chip chip-r2">R2</div>
@@ -229,12 +256,22 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
           <div class="part switch"><i></i></div>
         </div>
       </div>
-      <p class="bench-note">Bench view mirrors the diagram below. Bulb glow and electron flow follow the calculated current.</p>
-      <svg id="diagram" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circuit diagram">
-        <path d="M80 60 H520 V200 H80 Z" fill="none" stroke="#67e8f9" stroke-width="6"/>
-        <circle cx="80" cy="130" r="28" fill="#facc15"/><text x="62" y="137" font-weight="bold">V</text>
-        <rect x="220" y="38" width="120" height="44" rx="10" fill="#c2410c"/><text x="252" y="66" fill="white" font-weight="bold">R1</text>
-        <rect x="360" y="178" width="120" height="44" rx="10" fill="#15803d"/><text x="392" y="206" fill="white" font-weight="bold">R2</text>
+      <p class="bench-note" id="topologyNote">Series layout: R1 and R2 share one loop. Bulb glow and electron flow follow the calculated current.</p>
+      <svg id="diagram" data-mode="series" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circuit diagram">
+        <g class="topology-series">
+          <path d="M80 60 H520 V200 H80 Z" fill="none" stroke="#67e8f9" stroke-width="6"/>
+          <circle cx="80" cy="130" r="28" fill="#facc15"/><text x="73" y="137" font-weight="bold">V</text>
+          <rect x="220" y="38" width="120" height="44" rx="10" fill="#c2410c"/><text x="268" y="66" fill="white" font-weight="bold">R1</text>
+          <rect x="360" y="178" width="120" height="44" rx="10" fill="#15803d"/><text x="408" y="206" fill="white" font-weight="bold">R2</text>
+        </g>
+        <g class="topology-parallel">
+          <path d="M80 55 V205 M520 55 V205 M80 75 H520 M80 185 H520" fill="none" stroke="#67e8f9" stroke-width="6"/>
+          <circle cx="80" cy="130" r="28" fill="#facc15"/><text x="73" y="137" font-weight="bold">V</text>
+          <rect x="240" y="53" width="120" height="44" rx="10" fill="#c2410c"/><text x="288" y="81" fill="white" font-weight="bold">R1</text>
+          <rect x="240" y="163" width="120" height="44" rx="10" fill="#15803d"/><text x="288" y="191" fill="white" font-weight="bold">R2</text>
+          <circle cx="80" cy="75" r="8" fill="#fef9c3"/><circle cx="520" cy="75" r="8" fill="#fef9c3"/>
+          <circle cx="80" cy="185" r="8" fill="#fef9c3"/><circle cx="520" cy="185" r="8" fill="#fef9c3"/>
+        </g>
       </svg>
       <div id="out" class="grid" aria-live="polite" aria-atomic="true">
         <div class="card"><small class="readout-label">Total resistance</small><div class="readout">550.0 Ω</div></div>
