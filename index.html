@@ -17,6 +17,7 @@
   --secondary:#083344; --on-secondary:#fff;
   --hero:linear-gradient(135deg,#164e63,#155e75,#0e7490); --on-hero:#fff;
   --error:#b91c1c; --focus:#facc15;
+  --max:1280px; --gutter:clamp(18px,5vw,32px); --control:48px;
 }
 .dark{
   color-scheme:dark;
@@ -28,49 +29,65 @@
   --error:#fca5a5; --focus:#facc15;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:break-word}
 .skip{position:absolute;left:12px;top:-60px;z-index:10;background:var(--card);color:var(--ink);
-  padding:12px 16px;border-radius:12px;font-weight:800}
+  display:inline-flex;align-items:center;min-height:var(--control);padding:0 16px;border-radius:12px;font-weight:800}
 .skip:focus{top:12px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
-  padding:34px clamp(18px,5vw,64px);background:var(--hero);color:var(--on-hero)}
+  padding-block:34px;padding-inline:max(var(--gutter),calc((100% - var(--max))/2 + var(--gutter)));
+  background:var(--hero);color:var(--on-hero)}
+header>div{min-width:0}
+header p{max-width:72ch}
 h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:.95;margin:.1em 0}
 .eyebrow{text-transform:uppercase;letter-spacing:.16em;font-weight:800}
-main{padding:24px clamp(18px,5vw,64px);display:grid;gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;
-  box-shadow:0 18px 50px #0002;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+main{width:100%;max-width:var(--max);margin-inline:auto;padding:24px var(--gutter);display:grid;gap:20px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:clamp(18px,3vw,22px);box-shadow:0 18px 50px #0002;min-width:0}
+.live-card,.controls-card{display:flex;flex-direction:column}
+.controls-card .actions{margin-top:auto;padding-top:14px}
+#out{margin-top:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;align-items:stretch;min-width:0}
 .grid>*{min-width:0}
-label{display:grid;gap:6px;font-weight:700}
-label>span{font-weight:800}
-input,select,textarea{width:100%;min-height:44px;padding:12px;border-radius:12px;
+label{display:grid;grid-template-rows:minmax(1.25em,auto) var(--control);
+  align-content:end;gap:6px;font-weight:700;min-width:0}
+label>span{font-weight:800;line-height:1.25;display:flex;align-items:flex-end;min-width:0}
+input,select,textarea{width:100%;min-width:0;height:var(--control);min-height:var(--control);
+  padding:0 12px;border-radius:12px;line-height:1.25;
   border:1px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-weight:400}
+textarea{height:auto;padding:12px}
 input::placeholder{color:var(--muted);opacity:1}
 input[aria-invalid="true"]{border:2px solid var(--error)}
-button{align-self:start;justify-self:start;min-height:44px;height:auto;line-height:1.2;
-  border:2px solid var(--accent);border-radius:999px;padding:12px 18px;
+button{display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  min-height:var(--control);height:var(--control);line-height:1.2;min-width:0;
+  border:2px solid var(--accent);border-radius:999px;padding:0 18px;
   background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;cursor:pointer}
 button.secondary{background:var(--secondary);color:var(--on-secondary);border-color:var(--secondary)}
-#theme{align-self:flex-start;flex:0 0 auto;height:44px;min-height:44px;padding:0 20px;line-height:1;
+#theme{align-self:flex-start;flex:0 0 auto;height:var(--control);min-height:var(--control);padding:0 20px;line-height:1;
   border-color:var(--on-hero)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
-.profile{display:flex;flex-wrap:wrap;gap:10px;align-items:end;
-  padding:14px clamp(18px,5vw,64px);background:var(--card);border-bottom:1px solid var(--line)}
+.profile{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;
+  padding-block:14px;padding-inline:max(var(--gutter),calc((100% - var(--max))/2 + var(--gutter)));
+  background:var(--card);border-bottom:1px solid var(--line)}
 .profile label{flex:1 1 220px;max-width:340px;min-width:min(220px,100%)}
-#profileState{color:var(--muted);padding-bottom:12px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.profile button{align-self:flex-end;flex:0 0 auto}
+#profileState{color:var(--muted);flex:1 1 260px;min-width:0;align-self:flex-end;
+  min-height:var(--control);display:flex;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .error{color:var(--error);font-weight:700;min-height:1.5em;margin:10px 0 0}
 #quizOut{color:var(--muted)}
-footer{padding:24px;text-align:center}
-footer a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+footer{width:100%;max-width:var(--max);margin-inline:auto;padding:24px var(--gutter);text-align:center}
+footer a{color:inherit;display:inline-flex;align-items:center;min-height:var(--control);padding:0 6px}
 .readout{font-size:2rem;font-weight:900;overflow-wrap:anywhere}
 .readout-label{color:var(--muted)}
-svg{width:100%;height:auto;background:#082f49;border-radius:18px}
+svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;background:#082f49;border-radius:18px}
 @media(max-width:640px){
   header{flex-direction:column}
   button{width:100%}
-  .profile button,#theme{width:auto}
-  .actions button{flex:1 1 140px}
+  .profile label{flex:1 1 140px;min-width:0}
+  .profile button{width:auto;padding-inline:14px}
+  #profileState{flex:1 1 100%}
+  #theme{width:auto}
+  .actions button{flex:1 1 140px;width:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -92,12 +109,12 @@ svg{width:100%;height:auto;background:#082f49;border-radius:18px}
 </div>
 <main id="main">
   <section class="grid">
-    <div class="card" aria-labelledby="controlsHeading">
+    <div class="card controls-card" aria-labelledby="controlsHeading">
       <h2 id="controlsHeading">Controls</h2>
       <div class="grid">
         <label><span>Voltage (V)</span><input id="voltage" type="number" inputmode="decimal" value="9" min="1" max="48" step="any" aria-describedby="formError"></label>
         <label><span>R1 (Ω)</span><input id="r1" type="number" inputmode="decimal" value="220" min="1" step="any" aria-describedby="formError"></label>
-        <label><span>R2 (Ω)</span><input id="r2" type="number" value="330" min="1" step="any" aria-describedby="formError"></label>
+        <label><span>R2 (Ω)</span><input id="r2" type="number" inputmode="decimal" value="330" min="1" step="any" aria-describedby="formError"></label>
         <label><span>Layout</span><select id="mode"><option value="series">Series</option><option value="parallel">Parallel</option></select></label>
         <label><span>LED forward voltage</span><input id="ledv" type="number" inputmode="decimal" value="2" min="0" step="0.1" aria-describedby="formError"></label>
         <label><span>LED current (mA)</span><input id="ledi" type="number" inputmode="decimal" value="20" min="1" step="any" aria-describedby="formError"></label>
@@ -109,9 +126,9 @@ svg{width:100%;height:auto;background:#082f49;border-radius:18px}
       </div>
       <p id="quizOut" aria-live="polite">Quiz: 9V across 220Ω. Answer: 40.9 mA. Choose New quiz for another.</p>
     </div>
-    <div class="card" aria-labelledby="liveHeading">
+    <div class="card live-card" aria-labelledby="liveHeading">
       <h2 id="liveHeading">Live circuit</h2>
-      <svg id="diagram" viewBox="0 0 600 260" role="img" aria-label="Circuit diagram">
+      <svg id="diagram" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circuit diagram">
         <path d="M80 60 H520 V200 H80 Z" fill="none" stroke="#67e8f9" stroke-width="6"/>
         <circle cx="80" cy="130" r="28" fill="#facc15"/><text x="62" y="137" font-weight="bold">V</text>
         <rect x="220" y="38" width="120" height="44" rx="10" fill="#c2410c"/><text x="252" y="66" fill="white" font-weight="bold">R1</text>
