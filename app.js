@@ -77,13 +77,18 @@ function calc() {
     else if (!problem) problem = name + ' must be a number ' + rule + '.';
   }
   $('formError').textContent = problem;
-  if (problem) { benchInvalid(); return; }
+  if (problem) {
+    benchInvalid();
+    document.dispatchEvent(new CustomEvent('circuit:state', { detail: { valid: false } }));
+    return;
+  }
   const mode = $('mode').value;
   const r = circuit(values.voltage, values.r1, values.r2, mode);
   const led = ledResistor(values.voltage, values.ledv, values.ledi);
   if (![r.total, r.current, r.power, led].every(Number.isFinite)) {
     $('formError').textContent = 'Those values are too large to calculate. Try smaller numbers.';
     benchInvalid();
+    document.dispatchEvent(new CustomEvent('circuit:state', { detail: { valid: false } }));
     return;
   }
   $('out').innerHTML = [
@@ -93,6 +98,10 @@ function calc() {
     ['LED resistor', led.toFixed(0) + ' Ω'],
   ].map(([k, v]) => `<div class="card"><small class="readout-label">${k}</small><div class="readout">${v}</div></div>`).join('');
   setBench(r.current * 1000, mode);
+  document.dispatchEvent(new CustomEvent('circuit:state', {
+    detail: { valid: true, mode, voltage: values.voltage, r1: values.r1, r2: values.r2,
+      total: r.total, currentMa: r.current * 1000, power: r.power },
+  }));
   $('diagram').setAttribute('aria-label',
     `Circuit diagram: ${mode} layout, ${values.voltage} volts, R1 ${values.r1} ohms, R2 ${values.r2} ohms.`);
 }

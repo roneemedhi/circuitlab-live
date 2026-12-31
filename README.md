@@ -19,6 +19,7 @@ Students, makers and interview candidates who want quick, visual electronics pra
 - Series and parallel resistance, current and power
 - LED resistor sizing
 - Live circuit diagram with a decorative 3D bench view (battery, wires, bulb, switch) whose glow and electron flow follow the calculated current; the accessible 2D diagram and readouts remain the source of truth, with flat static fallbacks for reduced motion, touch, small screens and low-power devices
+- Explorable 3D walkthrough: drag to orbit, scroll or pinch to zoom, Shift-drag to pan, W A S D or arrow keys to move along the wire through Battery, R1, R2, Bulb, Switch and Rails stations, with a guided tour, minimap, progress and live info panel synced to the calculator values and series/parallel topology. Procedural Canvas, no CDN or library, with still reduced-motion and low-power modes and a no-JavaScript station guide
 - Instant quiz prompts
 - Local-only profile, themes and responsive layout
 
