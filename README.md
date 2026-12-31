@@ -20,6 +20,7 @@ Students, makers and interview candidates who want quick, visual electronics pra
 - LED resistor sizing
 - Live circuit diagram with a decorative 3D bench view (battery, wires, bulb, switch) whose glow and electron flow follow the calculated current; the accessible 2D diagram and readouts remain the source of truth, with flat static fallbacks for reduced motion, touch, small screens and low-power devices
 - Explorable 3D walkthrough: drag to orbit, scroll or pinch to zoom, Shift-drag to pan, W A S D or arrow keys to move along the wire through Battery, R1, R2, Bulb, Switch and Rails stations, with a guided tour, minimap, progress and live info panel synced to the calculator values and series/parallel topology. Procedural Canvas, no CDN or library, with still reduced-motion and low-power modes and a no-JavaScript station guide
+- Full-range edge-case simulation: every field accepts 0 to 1,000,000 (voltage also negative), with one-tap presets and illustrated states in the bench, 2D diagram and 3D walkthrough for off, open circuit, dim, normal, bright, reverse polarity, overheating with smoke, short circuit and fuse-burst at high voltage or current, using stated demo ratings (2 A fuse, about 2 W per resistor, insulation arcs at 10,000 V) and engineering notation for extreme values. Values beyond the limit are clamped and explained; negative resistance and LED edge cases are named, never silently accepted. Safe simulation only, with a clear never-try-this warning
 - Instant quiz prompts
 - Local-only profile, themes and responsive layout
 

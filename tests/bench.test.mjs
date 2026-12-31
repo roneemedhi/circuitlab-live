@@ -26,7 +26,7 @@ test('bench fallbacks: reduced motion, small screen, pause, low power', () => {
 });
 
 test('bench state follows current, mode, invalid input and quiz', () => {
-  assert.match(app, /setBench\(r\.current \* 1000, mode\)/);
+  assert.match(app, /setBench\(sim, mode\)/);
   assert.match(app, /benchInvalid\(\)/);
   assert.match(app, /quiz-flash/);
   assert.match(html, /data-mode="parallel"/);

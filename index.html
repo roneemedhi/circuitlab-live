@@ -199,6 +199,79 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
 }
 
 
+/* Full-range states: off, open, dim, normal, bright, reverse,
+   overheating, burst and short, shown in bench + 2D diagram. */
+.range-note{color:var(--muted);font-weight:700;min-height:1.5em;margin:10px 0 0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.presets button{flex:1 1 118px;width:auto;height:auto;min-height:var(--control);padding:8px 10px;
+  background:var(--secondary);color:var(--on-secondary);border-color:var(--secondary)}
+.presets button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.state-banner{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 auto 14px;max-width:680px}
+.state-banner strong{display:block;font-size:1.15rem;margin-bottom:4px}
+.state-banner p{margin:0;line-height:1.5}
+.state-banner small{display:block;margin-top:8px;color:var(--muted)}
+.state-banner[data-state="normal"]{border-color:#15803d}
+.state-banner[data-state="dim"],.state-banner[data-state="bright"]{border-color:#d97706}
+.state-banner[data-state="overheating"],.state-banner[data-state="burst"],
+.state-banner[data-state="short"],.state-banner[data-state="invalid"]{border-color:var(--error)}
+.state-banner[data-state="reverse"]{border-color:#7c3aed}
+.fuse{left:46%;bottom:5%;width:16%;height:10%;border-radius:8px;color:#083344;
+  background:linear-gradient(180deg,#fef9c3,#fde68a);box-shadow:inset 0 0 0 2px #d97706,9px 12px 16px #0009}
+.bench[data-mode="parallel"] .fuse{left:58%;bottom:4%}
+.smoke,.sparks{position:absolute;pointer-events:none;opacity:0}
+.smoke{right:9%;top:2%;width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle,#475569cc,#47556900 70%)}
+.smoke.s2{right:16%;top:-2%;width:46px;height:46px}
+.sparks{right:5%;top:5%;width:64px;height:64px;color:#facc15;font-size:44px;line-height:1;
+  text-shadow:0 0 12px #f59e0b,18px 14px 0 #fde68a,-16px 20px 0 #fb923c}
+.bulb .crack{position:absolute;inset:18% 30%;opacity:0;
+  background:linear-gradient(115deg,transparent 46%,#1f2937 47%,#1f2937 53%,transparent 54%),
+    linear-gradient(35deg,transparent 46%,#1f2937 47%,#1f2937 53%,transparent 54%)}
+.bench[data-state="off"] .bulb,.bench[data-state="open"] .bulb,
+.bench[data-state="invalid"] .bulb{filter:grayscale(.9) brightness(.65);animation:none}
+.bench[data-state="off"] .flow,.bench[data-state="open"] .flow,
+.bench[data-state="burst"] .flow,.bench[data-state="short"] .flow,
+.bench[data-state="invalid"] .flow{animation:none;opacity:0}
+.bench[data-state="off"] .wire,.bench[data-state="open"] .wire,
+.bench[data-state="burst"] .wire,.bench[data-state="short"] .wire{box-shadow:0 5px 7px #0008}
+.bench[data-state="reverse"] .flow{animation-direction:reverse}
+.bench[data-state="bright"] .bulb{filter:brightness(1.45)}
+.bench[data-state="overheating"] .bulb{filter:brightness(1.25) hue-rotate(-32deg) saturate(2.2)}
+.bench[data-state="overheating"] .chip{filter:brightness(1.3) hue-rotate(-25deg) saturate(2)}
+.bench[data-state="overheating"] .wire{background:linear-gradient(180deg,#fecaca,#dc2626 55%,#7f1d1d)}
+.bench[data-state="overheating"] .smoke,.bench[data-state="burst"] .smoke,
+.bench[data-state="short"] .smoke{opacity:.9;animation:smokeRise 1.6s ease-in-out infinite}
+.bench[data-state="burst"] .bulb,.bench[data-state="short"] .bulb{
+  filter:grayscale(.85) brightness(.55);animation:none}
+.bench[data-state="burst"] .bulb .crack,.bench[data-state="short"] .bulb .crack{opacity:1}
+.bench[data-state="burst"] .sparks,.bench[data-state="short"] .sparks{opacity:1;animation:sparkPop .5s steps(2) infinite}
+.bench[data-state="burst"] .fuse,.bench[data-state="short"] .fuse{
+  background:linear-gradient(180deg,#9ca3af,#374151);color:#f9fafb}
+.bench[data-state="off"] .switch i,.bench[data-state="open"] .switch i,
+.bench[data-state="burst"] .switch i,.bench[data-state="short"] .switch i{transform:rotate(-52deg)}
+@keyframes smokeRise{0%{transform:translateY(8px) scale(.8)}100%{transform:translateY(-14px) scale(1.25)}}
+@keyframes sparkPop{0%{transform:scale(.85) rotate(-6deg)}100%{transform:scale(1.15) rotate(8deg)}}
+#diagram .wire-path{stroke:#67e8f9}
+#diagram[data-state="off"] .wire-path,#diagram[data-state="open"] .wire-path,
+#diagram[data-state="burst"] .wire-path,#diagram[data-state="short"] .wire-path,
+#diagram[data-state="invalid"] .wire-path{stroke:#64748b}
+#diagram[data-state="overheating"] .wire-path{stroke:#ef4444}
+#diagram[data-state="bright"] .wire-path{stroke:#fde68a}
+#diagram[data-state="reverse"] .wire-path{stroke:#c4b5fd}
+#diagram .fx{opacity:0}
+#diagram[data-state="overheating"] .fx-smoke,#diagram[data-state="burst"] .fx-smoke,
+#diagram[data-state="short"] .fx-smoke{opacity:.85}
+#diagram[data-state="burst"] .fx-sparks,#diagram[data-state="short"] .fx-sparks{opacity:1}
+#diagram[data-state="burst"] .fx-crack,#diagram[data-state="short"] .fx-crack{opacity:1}
+#diagram .bulb-fill{fill:#fde68a}
+#diagram[data-state="off"] .bulb-fill,#diagram[data-state="open"] .bulb-fill,
+#diagram[data-state="burst"] .bulb-fill,#diagram[data-state="short"] .bulb-fill,
+#diagram[data-state="invalid"] .bulb-fill{fill:#94a3b8}
+#diagram[data-state="overheating"] .bulb-fill{fill:#f97316}
+#diagram[data-state="bright"] .bulb-fill{fill:#fef9c3}
+#diagram .fuse-fill{fill:#fde68a}
+#diagram[data-state="burst"] .fuse-fill,#diagram[data-state="short"] .fuse-fill{fill:#374151}
+
 /* Explorable 3D walkthrough: procedural Canvas scene, DOM controls.
    Canvas labels duplicate the station buttons + info panel, never replace them. */
 [hidden]{display:none!important}
@@ -265,14 +338,27 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
     <div class="card controls-card" aria-labelledby="controlsHeading">
       <h2 id="controlsHeading">Controls</h2>
       <div class="grid">
-        <label><span>Voltage (V)</span><input id="voltage" type="number" inputmode="decimal" value="9" min="1" max="48" step="any" aria-describedby="formError"></label>
-        <label><span>R1 (Ω)</span><input id="r1" type="number" inputmode="decimal" value="220" min="1" step="any" aria-describedby="formError"></label>
-        <label><span>R2 (Ω)</span><input id="r2" type="number" inputmode="decimal" value="330" min="1" step="any" aria-describedby="formError"></label>
+        <label><span>Voltage (V), −1,000,000 to 1,000,000</span><input id="voltage" type="number" inputmode="decimal" value="9" min="-1000000" max="1000000" step="any" aria-describedby="formError rangeNote"></label>
+        <label><span>R1 (Ω), 0 to 1,000,000</span><input id="r1" type="number" inputmode="decimal" value="220" min="0" max="1000000" step="any" aria-describedby="formError rangeNote"></label>
+        <label><span>R2 (Ω), 0 to 1,000,000</span><input id="r2" type="number" inputmode="decimal" value="330" min="0" max="1000000" step="any" aria-describedby="formError rangeNote"></label>
         <label><span>Layout</span><select id="mode"><option value="series">Series</option><option value="parallel">Parallel</option></select></label>
-        <label><span>LED forward voltage</span><input id="ledv" type="number" inputmode="decimal" value="2" min="0" step="0.1" aria-describedby="formError"></label>
-        <label><span>LED current (mA)</span><input id="ledi" type="number" inputmode="decimal" value="20" min="1" step="any" aria-describedby="formError"></label>
+        <label><span>LED forward voltage, 0 to 1,000,000</span><input id="ledv" type="number" inputmode="decimal" value="2" min="0" max="1000000" step="any" aria-describedby="formError rangeNote"></label>
+        <label><span>LED current (mA), 0 to 1,000,000</span><input id="ledi" type="number" inputmode="decimal" value="20" min="0" max="1000000" step="any" aria-describedby="formError rangeNote"></label>
       </div>
+      <p id="rangeNote" class="range-note" aria-live="polite">Type any value from 0 to 1,000,000. Voltage can also be negative for reverse polarity. Values beyond the limit are clamped and explained.</p>
       <p id="formError" class="error" aria-live="polite"></p>
+      <div class="presets" role="group" aria-label="Try an edge case">
+        <button type="button" data-preset="off" aria-pressed="false">Off, 0 V</button>
+        <button type="button" data-preset="dim" aria-pressed="false">Dim</button>
+        <button type="button" data-preset="normal" aria-pressed="false">Normal</button>
+        <button type="button" data-preset="bright" aria-pressed="false">Bright</button>
+        <button type="button" data-preset="overheating" aria-pressed="false">Overheating</button>
+        <button type="button" data-preset="burst" aria-pressed="false">Fuse bursts</button>
+        <button type="button" data-preset="short" aria-pressed="false">Short circuit</button>
+        <button type="button" data-preset="open" aria-pressed="false">Open circuit</button>
+        <button type="button" data-preset="reverse" aria-pressed="false">Reverse polarity</button>
+        <button type="button" data-preset="million" aria-pressed="false">1,000,000 V</button>
+      </div>
       <div class="actions">
         <button id="calc" type="button">Calculate</button>
         <button id="quiz" type="button" class="secondary">New quiz</button>
@@ -296,38 +382,55 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
           <div class="part battery"><span><b>V</b><small>BATTERY</small></span></div>
           <div class="part chip chip-r1">R1</div>
           <div class="part chip chip-r2">R2</div>
-          <div class="part bulb"></div>
+          <div class="part bulb"><i class="crack"></i></div>
+          <div class="part fuse">FUSE 2A</div>
+          <i class="smoke"></i><i class="smoke s2"></i><i class="sparks">✦</i>
           <div class="part switch"><i></i></div>
         </div>
       </div>
+      <div class="state-banner" id="stateBanner" data-state="normal" role="status">
+        <strong id="stateTitle">Normal operation</strong>
+        <p id="stateBody">Current and power are inside the demo ratings.</p>
+        <small>Safe simulation only. Demo ratings: 2 A fuse, resistors overheat above about 2 W each, insulation arcs at 10,000 V. Never experiment with real high voltage or short circuits.</small>
+      </div>
       <p class="bench-note" id="topologyNote">Series layout: R1 and R2 share one loop. Bulb glow and electron flow follow the calculated current.</p>
-      <svg id="diagram" data-mode="series" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circuit diagram">
+      <svg id="diagram" data-mode="series" data-state="normal" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circuit diagram">
         <g class="topology-series">
-          <path d="M80 60 H520 V200 H80 Z" fill="none" stroke="#67e8f9" stroke-width="6"/>
+          <path class="wire-path" d="M80 60 H520 V200 H80 Z" fill="none" stroke-width="6"/>
           <circle cx="80" cy="130" r="28" fill="#facc15"/><text x="73" y="137" font-weight="bold">V</text>
           <rect x="220" y="38" width="120" height="44" rx="10" fill="#c2410c"/><text x="268" y="66" fill="white" font-weight="bold">R1</text>
           <rect x="360" y="178" width="120" height="44" rx="10" fill="#15803d"/><text x="408" y="206" fill="white" font-weight="bold">R2</text>
         </g>
         <g class="topology-parallel">
-          <path d="M80 55 V205 M520 55 V205 M80 75 H520 M80 185 H520" fill="none" stroke="#67e8f9" stroke-width="6"/>
+          <path class="wire-path" d="M80 55 V205 M520 55 V205 M80 75 H520 M80 185 H520" fill="none" stroke-width="6"/>
           <circle cx="80" cy="130" r="28" fill="#facc15"/><text x="73" y="137" font-weight="bold">V</text>
           <rect x="240" y="53" width="120" height="44" rx="10" fill="#c2410c"/><text x="288" y="81" fill="white" font-weight="bold">R1</text>
           <rect x="240" y="163" width="120" height="44" rx="10" fill="#15803d"/><text x="288" y="191" fill="white" font-weight="bold">R2</text>
           <circle cx="80" cy="75" r="8" fill="#fef9c3"/><circle cx="520" cy="75" r="8" fill="#fef9c3"/>
           <circle cx="80" cy="185" r="8" fill="#fef9c3"/><circle cx="520" cy="185" r="8" fill="#fef9c3"/>
         </g>
+        <circle class="bulb-fill" cx="520" cy="130" r="24" stroke="#92400e" stroke-width="3"/>
+        <path d="M508 138 Q520 118 532 138" fill="none" stroke="#b45309" stroke-width="3"/>
+        <g class="fx fx-crack" stroke="#1f2937" stroke-width="3"><path d="M508 112 L524 130 L514 148 M532 114 L518 132 L530 146" fill="none"/></g>
+        <g class="fx fx-smoke" fill="#94a3b8"><circle cx="512" cy="88" r="12"/><circle cx="532" cy="72" r="16"/><circle cx="552" cy="56" r="11"/></g>
+        <g class="fx fx-sparks" stroke="#facc15" stroke-width="4" stroke-linecap="round">
+          <path d="M520 92 V74 M488 104 L474 90 M552 104 L566 90 M484 130 H464 M556 130 H576"/></g>
+        <rect class="fuse-fill" x="150" y="188" width="64" height="24" rx="6" stroke="#d97706" stroke-width="2"/>
+        <text x="160" y="205" font-size="12" font-weight="bold" fill="#083344">FUSE</text>
+        <text id="diagramState" x="300" y="28" text-anchor="middle" fill="#fef9c3" font-size="17" font-weight="bold">Normal operation</text>
       </svg>
       <div id="out" class="grid" aria-live="polite" aria-atomic="true">
         <div class="card"><small class="readout-label">Total resistance</small><div class="readout">550.0 Ω</div></div>
         <div class="card"><small class="readout-label">Current</small><div class="readout">16.4 mA</div></div>
         <div class="card"><small class="readout-label">Power</small><div class="readout">0.15 W</div></div>
         <div class="card"><small class="readout-label">LED resistor</small><div class="readout">350 Ω</div></div>
+        <div class="card"><small class="readout-label">Circuit state</small><div class="readout">Normal</div></div>
       </div>
     </div>
   </section>
   <section class="card" id="walkthrough" aria-labelledby="walkHeading" data-station="battery" data-mode="series">
     <h2 id="walkHeading">Explore the circuit in 3D</h2>
-    <p class="walk-intro">Walk the wire like a game level. Orbit the bench, zoom into each part and follow the guided tour. Every station reads the live values and layout from the controls above.</p>
+    <p class="walk-intro">Walk the wire like a game level. Orbit the bench, zoom into each part and follow the guided tour. Every station reads the live values, layout and edge-case state from the controls above, from off and dim through overheating to a blown fuse.</p>
     <div class="walk-grid">
       <div>
         <div id="walkViewport" class="walk-viewport" tabindex="0" role="group" aria-roledescription="interactive 3D circuit explorer" aria-label="Interactive 3D circuit explorer. Drag to orbit, scroll or pinch to zoom, Shift and drag to pan. Press W, A, S, D or the arrow keys to move between stations, plus and minus to zoom, and 0 to reset the view." hidden>

@@ -10,7 +10,8 @@ test('walkthrough is external CSP-safe JS with no CDN or library', () => {
   assert.ok(existsSync(new URL('../walkthrough.js', import.meta.url)));
   assert.match(html, /<script type="module" src="walkthrough\.js"><\/script>/);
   assert.doesNotMatch(html, /https?:\/\/[^"']*(cdn|unpkg|jsdelivr|three)/i);
-  assert.doesNotMatch(walk, /\bimport\b|three/i);
+  assert.doesNotMatch(walk, /three/i);
+  assert.match(walk, /from '\.\/logic\.js'/);
   for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     assert.match(m[1], /\bsrc=/);
     assert.equal(m[2].trim(), '');
