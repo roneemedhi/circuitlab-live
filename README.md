@@ -18,7 +18,7 @@ Students, makers and interview candidates who want quick, visual electronics pra
 
 - Series and parallel resistance, current and power
 - LED resistor sizing
-- Live circuit diagram
+- Live circuit diagram with a decorative 3D bench view (battery, wires, bulb, switch) whose glow and electron flow follow the calculated current; the accessible 2D diagram and readouts remain the source of truth, with flat static fallbacks for reduced motion, touch, small screens and low-power devices
 - Instant quiz prompts
 - Local-only profile, themes and responsive layout
 

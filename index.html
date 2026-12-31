@@ -17,6 +17,7 @@
   --secondary:#083344; --on-secondary:#fff;
   --hero:linear-gradient(135deg,#164e63,#155e75,#0e7490); --on-hero:#fff;
   --error:#b91c1c; --focus:#facc15;
+  --bench-a:#164e63; --bench-b:#0b3548; --bench-grid:#67e8f955; --bench-sky:#cffafe;
   --max:1280px; --gutter:clamp(18px,5vw,32px); --control:48px;
 }
 .dark{
@@ -27,6 +28,7 @@
   --secondary:#c4b5fd; --on-secondary:#1e1b4b;
   --hero:linear-gradient(135deg,#0f172a,#164e63,#155e75); --on-hero:#fff;
   --error:#fca5a5; --focus:#facc15;
+  --bench-a:#1e293b; --bench-b:#0b1120; --bench-grid:#818cf855; --bench-sky:#164e63;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:break-word}
@@ -89,6 +91,90 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
   #theme{width:auto}
   .actions button{flex:1 1 140px;width:auto}
 }
+
+/* Bench-top circuit in depth: decorative CSS-3D mirror of the 2D diagram.
+   The accessible SVG + readouts below remain the source of truth. */
+.bench{--glow:.45;--pulse:2.2s;--tilt-x:0deg;--tilt-y:0deg;position:relative;overflow:hidden;
+  width:100%;max-width:680px;aspect-ratio:16/10;max-height:340px;margin:0 auto 10px;
+  border:1px solid var(--line);border-radius:18px;perspective:900px;contain:layout paint;
+  background:radial-gradient(120% 90% at 78% 8%,#facc1533,transparent 55%),
+    linear-gradient(180deg,var(--bench-sky),var(--bench-b) 72%)}
+.bench-scene{position:absolute;inset:5% 4%;transform-style:preserve-3d;
+  transform:rotateX(calc(13deg + var(--tilt-x))) rotateY(var(--tilt-y));
+  transition:transform .3s ease-out}
+.bench-plane{position:absolute;left:0;right:0;top:34%;bottom:-4%;border-radius:16px;
+  transform:rotateX(57deg);transform-origin:50% 100%;
+  background:repeating-linear-gradient(0deg,var(--bench-grid) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(90deg,var(--bench-grid) 0 1px,transparent 1px 26px),
+    linear-gradient(165deg,var(--bench-a),var(--bench-b));
+  box-shadow:0 26px 34px #0007,inset 0 0 0 2px #ffffff22}
+.bench-shadow{position:absolute;left:8%;right:8%;bottom:5%;height:12%;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 50%,#0009,transparent 70%);filter:blur(6px)}
+.wire{position:absolute;border-radius:999px;transform:translateZ(16px);
+  background:linear-gradient(180deg,#fde68a,#d97706 55%,#92400e);
+  box-shadow:0 0 calc(3px + var(--glow)*16px) #22d3ee99,0 5px 7px #0008}
+.wire-top{left:15%;right:16%;top:25%;height:7px}
+.wire-bottom{left:15%;right:16%;bottom:23%;height:7px}
+.wire-left{left:15%;top:25%;bottom:23%;width:7px}
+.wire-right{right:16%;top:25%;bottom:23%;width:7px}
+.flow{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;
+  background:#fef9c3;box-shadow:0 0 calc(5px + var(--glow)*12px) #facc15;opacity:0}
+.wire-top .flow{animation:flowRight var(--pulse) linear infinite}
+.wire-bottom .flow{animation:flowLeft var(--pulse) linear infinite}
+.flow:nth-child(2){animation-delay:calc(var(--pulse)*-.33)!important}
+.flow:nth-child(3){animation-delay:calc(var(--pulse)*-.66)!important}
+@keyframes flowRight{0%{left:1%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:96%;opacity:0}}
+@keyframes flowLeft{0%{left:96%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:1%;opacity:0}}
+.part{position:absolute;transform:translateZ(34px);display:grid;place-items:center;
+  font-weight:900;font-size:clamp(.68rem,2.6vw,.95rem);color:#fff;text-align:center}
+.part::before{content:"";position:absolute;left:5px;right:-9px;top:-10px;height:11px;
+  transform:skewX(-45deg);border-radius:4px 4px 0 0;background:#ffffff55}
+.part::after{content:"";position:absolute;top:5px;bottom:-5px;right:-10px;width:11px;
+  transform:skewY(-45deg);border-radius:0 4px 4px 0;background:#00000038}
+.battery{left:2%;top:37%;width:18%;height:27%;border-radius:11px;
+  background:linear-gradient(100deg,#083344,#0e7490 58%,#164e63);
+  box-shadow:inset 0 0 0 2px #67e8f988,12px 16px 20px #0009}
+.battery b{font-size:clamp(.9rem,3.4vw,1.35rem)}
+.battery small{display:block;font-size:.72em;letter-spacing:.08em}
+.chip{width:19%;height:15%;border-radius:9px;box-shadow:inset 0 0 0 2px #ffffff66,10px 14px 18px #0009}
+.chip-r1{left:33%;top:17%;background:repeating-linear-gradient(90deg,#c2410c 0 16px,#9a3412 16px 20px)}
+.chip-r2{left:42%;bottom:14%;background:repeating-linear-gradient(90deg,#15803d 0 16px,#166534 16px 20px)}
+.bulb{right:3%;top:9%;width:20%;aspect-ratio:1;border-radius:50%;color:#713f12;
+  background:radial-gradient(circle at 35% 28%,#fffef2,#fde68a calc(34% + var(--glow)*26%),#f59e0b 82%);
+  box-shadow:0 0 calc(10px + var(--glow)*72px) #facc15d9,inset -12px -14px 26px #b4530966,12px 16px 22px #0008;
+  animation:bulbPulse var(--pulse) ease-in-out infinite}
+.bulb::before{content:"";left:34%;right:34%;top:auto;bottom:-13%;height:16%;transform:none;
+  border-radius:4px;background:repeating-linear-gradient(0deg,#94a3b8 0 4px,#64748b 4px 7px)}
+.bulb::after{content:"";top:34%;bottom:auto;right:auto;left:33%;width:34%;height:26%;transform:none;
+  border:3px solid #b45309;border-top:0;border-radius:0 0 999px 999px;background:transparent}
+@keyframes bulbPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(calc(1 + var(--glow)*.35))}}
+.switch{left:22%;bottom:7%;width:17%;height:11%;border-radius:8px;
+  background:linear-gradient(100deg,#334155,#1e293b);box-shadow:inset 0 0 0 2px #94a3b877,9px 12px 16px #0009}
+.switch i{position:absolute;left:14%;bottom:52%;width:72%;height:6px;border-radius:999px;
+  background:linear-gradient(90deg,#fde68a,#d97706);transform-origin:8% 50%;transform:rotate(-30deg);
+  transition:transform .35s ease}
+.switch i::after{content:"";position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;
+  background:#facc15;box-shadow:0 0 10px #facc15}
+.bench[data-mode="parallel"] .switch i{transform:rotate(-7deg)}
+.bench[data-state="invalid"] .bulb{filter:grayscale(.75) brightness(.75);animation:none}
+.bench[data-state="invalid"] .wire{box-shadow:0 5px 7px #0008}
+.bench[data-state="invalid"] .flow{animation:none;opacity:0}
+.bench.quiz-flash .bulb{animation:quizFlash .75s ease-out}
+@keyframes quizFlash{0%{filter:brightness(1.9)}100%{filter:brightness(1)}}
+.bench.paused *{animation-play-state:paused!important}
+.bench-flat .bench-scene{transform:none;transition:none}
+.bench-flat *{animation:none!important}
+.bench-note{color:var(--muted);margin:0 auto 14px;max-width:680px;font-size:.95rem}
+@media(max-width:560px){
+  .bench{aspect-ratio:4/3}
+  .bench-scene{transform:rotateX(8deg)}
+}
+@media(hover:none){.bench-scene{transition:none}}
+@media(prefers-reduced-motion:reduce){
+  .bench-scene{transform:none;transition:none}
+  .bench *{animation:none!important}
+}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -128,6 +214,22 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
     </div>
     <div class="card live-card" aria-labelledby="liveHeading">
       <h2 id="liveHeading">Live circuit</h2>
+      <div id="bench" class="bench" aria-hidden="true" data-mode="series" data-state="valid">
+        <div class="bench-scene">
+          <div class="bench-plane"></div>
+          <div class="bench-shadow"></div>
+          <div class="wire wire-top"><i class="flow"></i><i class="flow"></i><i class="flow"></i></div>
+          <div class="wire wire-bottom"><i class="flow"></i><i class="flow"></i><i class="flow"></i></div>
+          <div class="wire wire-left"></div>
+          <div class="wire wire-right"></div>
+          <div class="part battery"><span><b>V</b><small>BATTERY</small></span></div>
+          <div class="part chip chip-r1">R1</div>
+          <div class="part chip chip-r2">R2</div>
+          <div class="part bulb"></div>
+          <div class="part switch"><i></i></div>
+        </div>
+      </div>
+      <p class="bench-note">Bench view mirrors the diagram below. Bulb glow and electron flow follow the calculated current.</p>
       <svg id="diagram" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circuit diagram">
         <path d="M80 60 H520 V200 H80 Z" fill="none" stroke="#67e8f9" stroke-width="6"/>
         <circle cx="80" cy="130" r="28" fill="#facc15"/><text x="62" y="137" font-weight="bold">V</text>
