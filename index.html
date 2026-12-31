@@ -198,6 +198,50 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
   .bench *{animation:none!important}
 }
 
+
+/* Explorable 3D walkthrough: procedural Canvas scene, DOM controls.
+   Canvas labels duplicate the station buttons + info panel, never replace them. */
+[hidden]{display:none!important}
+.walk-intro{color:var(--muted);max-width:72ch}
+.walk-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(min(280px,100%),1fr);gap:16px;align-items:start;min-width:0}
+.walk-grid>*{min-width:0}
+.walk-viewport{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,var(--bench-sky),var(--bench-b));touch-action:none;cursor:grab}
+.walk-viewport:active{cursor:grabbing}
+.walk-viewport:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
+#walkCanvas{display:block;width:100%;aspect-ratio:16/10;max-height:460px}
+.walk-hint{color:var(--muted);font-size:.95rem;margin:10px 0 0}
+.walk-controls{display:grid;gap:10px;margin-top:12px}
+.walk-row{display:flex;flex-wrap:wrap;gap:10px}
+.walk-row button{flex:1 1 130px;width:auto;padding-inline:10px;height:auto;min-height:var(--control);padding-block:8px}
+.walk-stations button{flex-basis:100px}
+.walk-stations button{background:var(--secondary);color:var(--on-secondary);border-color:var(--secondary)}
+.walk-stations button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.walk-panel{background:var(--input);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.walk-kicker{color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:.8rem;margin:0}
+.walk-panel h3{font-size:1.7rem;margin:.15em 0}
+.walk-panel p{line-height:1.5}
+#walkMetrics{display:grid;gap:8px;margin:14px 0}
+#walkMetrics>div{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:8px}
+#walkMetrics dt{color:var(--muted);font-weight:700}
+#walkMetrics dd{margin:0;font-weight:900;text-align:right;overflow-wrap:anywhere}
+#walkTry{font-weight:700}
+.walk-progress-track{height:14px;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+#walkProgressFill{height:100%;width:var(--progress,16.7%);background:var(--accent);border-radius:999px;transition:width .3s ease}
+#walkProgressText{font-weight:800;margin:8px 0 0}
+.walk-minimap{display:flex;gap:14px;align-items:center;margin-top:14px}
+.walk-minimap svg{width:132px;max-width:44%;flex:0 0 auto;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.walk-minimap .mm-wire{fill:none;stroke:var(--muted);stroke-width:3}
+.walk-minimap .mm-dot{fill:var(--muted)}
+.walk-minimap .mm-dot.active{fill:var(--accent);stroke:var(--focus);stroke-width:3}
+#walkMinimapNote{color:var(--muted);font-size:.92rem;margin:0;min-width:0}
+.walk-static{line-height:1.55}
+.walk-static li{margin-bottom:8px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:860px){.walk-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#walkCanvas{aspect-ratio:4/3}}
+@media(prefers-reduced-motion:reduce){#walkProgressFill{transition:none}}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -281,8 +325,77 @@ svg{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 16px;back
       </div>
     </div>
   </section>
+  <section class="card" id="walkthrough" aria-labelledby="walkHeading" data-station="battery" data-mode="series">
+    <h2 id="walkHeading">Explore the circuit in 3D</h2>
+    <p class="walk-intro">Walk the wire like a game level. Orbit the bench, zoom into each part and follow the guided tour. Every station reads the live values and layout from the controls above.</p>
+    <div class="walk-grid">
+      <div>
+        <div id="walkViewport" class="walk-viewport" tabindex="0" role="group" aria-roledescription="interactive 3D circuit explorer" aria-label="Interactive 3D circuit explorer. Drag to orbit, scroll or pinch to zoom, Shift and drag to pan. Press W, A, S, D or the arrow keys to move between stations, plus and minus to zoom, and 0 to reset the view." hidden>
+          <canvas id="walkCanvas" aria-hidden="true">Your browser cannot draw the 3D scene. The station guide and calculator on this page cover the same circuit.</canvas>
+        </div>
+        <p class="walk-hint" id="walkModeNote">Drag to orbit, scroll or pinch to zoom, Shift and drag to pan, tap a numbered hotspot, or use W A S D and the arrow keys to move along the wire.</p>
+        <div id="walkControls" class="walk-controls" hidden>
+          <div class="walk-row walk-stations" role="group" aria-label="Circuit stations">
+            <button type="button" id="walkStation-battery" aria-pressed="true">1 Battery</button>
+            <button type="button" id="walkStation-r1" aria-pressed="false">2 R1</button>
+            <button type="button" id="walkStation-r2" aria-pressed="false">3 R2</button>
+            <button type="button" id="walkStation-bulb" aria-pressed="false">4 Bulb</button>
+            <button type="button" id="walkStation-switch" aria-pressed="false">5 Switch</button>
+            <button type="button" id="walkStation-rails" aria-pressed="false">6 Rails</button>
+          </div>
+          <div class="walk-row" role="group" aria-label="Guided tour and camera">
+            <button type="button" id="walkPrev" class="secondary">Previous station</button>
+            <button type="button" id="walkNext">Next station</button>
+            <button type="button" id="walkZoomOut" class="secondary" aria-label="Zoom out">Zoom out</button>
+            <button type="button" id="walkZoomIn" class="secondary" aria-label="Zoom in">Zoom in</button>
+            <button type="button" id="walkReset" class="secondary">Reset view</button>
+          </div>
+        </div>
+        <div id="walkStatic" class="walk-static">
+          <p><strong>Station guide.</strong> The interactive 3D view needs JavaScript. The bench, diagram and calculator above still work, and the tour is:</p>
+          <ol>
+            <li><strong>Battery:</strong> the supply voltage pushing current around the circuit.</li>
+            <li><strong>R1:</strong> first resistor. In series it shares the loop current, in parallel it gets the full voltage.</li>
+            <li><strong>R2:</strong> second resistor, on the return wire in series or the lower branch in parallel.</li>
+            <li><strong>Bulb:</strong> visual load indicator whose glow follows the calculated current.</li>
+            <li><strong>Switch:</strong> shows whether the layout is one series loop or split parallel branches.</li>
+            <li><strong>Rails:</strong> in parallel, the two shared conductors every branch connects between.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="walk-panel" aria-live="polite">
+        <p class="walk-kicker" id="walkPanelKicker">Station 1 of 6 · Series layout</p>
+        <h3 id="walkPanelTitle">Battery</h3>
+        <p id="walkPanelBody">The battery pushes one shared current around the single series loop. R1 and R2 split its voltage between them.</p>
+        <dl id="walkMetrics">
+          <div><dt>Supply</dt><dd>9.0 V</dd></div>
+          <div><dt>Total current</dt><dd>16.4 mA</dd></div>
+          <div><dt>Total power</dt><dd>0.15 W</dd></div>
+        </dl>
+        <p id="walkTry">Try this: raise the voltage and watch the bulb glow and electron flow speed up.</p>
+        <div id="walkProgress" role="progressbar" aria-label="Tour progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="Station 1 of 6: Battery">
+          <div class="walk-progress-track"><div id="walkProgressFill"></div></div>
+          <p id="walkProgressText">Station 1 of 6: Battery</p>
+        </div>
+        <div class="walk-minimap">
+          <svg viewBox="0 0 150 92" aria-hidden="true" focusable="false">
+            <rect class="mm-wire" x="18" y="14" width="114" height="64" rx="8"/>
+            <circle class="mm-dot active" id="mm-battery" cx="18" cy="46" r="7"/>
+            <circle class="mm-dot" id="mm-r1" cx="68" cy="14" r="7"/>
+            <circle class="mm-dot" id="mm-r2" cx="88" cy="78" r="7"/>
+            <circle class="mm-dot" id="mm-bulb" cx="132" cy="34" r="7"/>
+            <circle class="mm-dot" id="mm-switch" cx="48" cy="78" r="7"/>
+            <circle class="mm-dot" id="mm-rails" cx="132" cy="78" r="7"/>
+          </svg>
+          <p id="walkMinimapNote">Minimap: single series loop. Highlighted dot is your station.</p>
+        </div>
+      </div>
+    </div>
+    <p id="walkStatus" class="visually-hidden" aria-live="polite"></p>
+  </section>
 </main>
 <footer>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></footer>
 <script type="module" src="app.js"></script>
+<script type="module" src="walkthrough.js"></script>
 </body>
 </html>
